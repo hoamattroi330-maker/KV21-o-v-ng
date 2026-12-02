@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#ff8c1a">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>Đào Vàng</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- #stage: khung logic 1280x720, được co giãn (scale) cho vừa màn hình -->
+  <div id="stage">
+    <!-- Canvas chính: thanh trên, nền đất, vật thể, thợ mỏ, móc -->
+    <canvas id="game" width="1280" height="720"></canvas>
+
+    <!-- ===== MÀN HÌNH ĐĂNG NHẬP ===== -->
+    <section id="screen-login" class="screen ground">
+      <div class="panel panel-login pop">
+        <h1 class="game-title">ĐÀO VÀNG</h1>
+        <p class="subtitle">Thả móc – trả lời đúng – rinh vàng về!</p>
+        <form id="login-form" autocomplete="off" novalidate>
+          <label class="field">
+            <span>Tên người chơi</span>
+            <input id="login-name" type="text" maxlength="20" placeholder="Nhập tên (tối đa 20 ký tự)" autocomplete="off" spellcheck="false">
+          </label>
+          <label class="field">
+            <span>Mật khẩu</span>
+            <input id="login-pass" type="password" placeholder="Nhập mật khẩu" autocomplete="off">
+          </label>
+          <div id="login-error" class="error-msg" role="alert"></div>
+          <button id="btn-login" type="submit" class="btn btn-green btn-big">Vào chơi</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- ===== MÀN HÌNH CHÍNH ===== -->
+    <section id="screen-menu" class="screen ground hidden">
+      <div class="panel panel-menu pop">
+        <h1 class="game-title big">ĐÀO VÀNG</h1>
+        <p class="greeting">Xin chào, <b id="menu-name"></b>! 👋</p>
+        <div class="menu-buttons">
+          <button id="btn-play" class="btn btn-green btn-big">▶ Chơi</button>
+          <button id="btn-leaderboard" class="btn btn-orange btn-big">🏆 Bảng xếp hạng</button>
+        </div>
+        <div class="menu-small">
+          <button id="btn-sound" class="btn btn-blue btn-small">🔊 Âm thanh: Bật</button>
+          <button id="btn-logout" class="btn btn-gray btn-small">Đổi người chơi</button>
+        </div>
+        <p class="howto">Thả móc: <b>chạm màn hình</b> / <b>click</b> / <b>Space</b> / <b>↓</b> &nbsp;•&nbsp; Thuốc nổ: <b>↑</b> hoặc nút <b>TNT</b></p>
+      </div>
+    </section>
+
+    <!-- ===== BẢNG XẾP HẠNG ===== -->
+    <section id="screen-leaderboard" class="screen dim hidden">
+      <div class="panel panel-lb pop">
+        <h2 class="panel-title">🏆 Bảng xếp hạng</h2>
+        <div class="lb-table-wrap">
+          <table class="lb-table">
+            <thead>
+              <tr><th>Hạng</th><th>Tên</th><th>Điểm</th><th>Level</th><th>Câu đúng</th><th>Ngày</th></tr>
+            </thead>
+            <tbody id="lb-body"></tbody>
+          </table>
+          <p id="lb-empty" class="lb-empty hidden">Chưa có ai trên bảng xếp hạng. Hãy là người đầu tiên!</p>
+        </div>
+        <div class="lb-actions">
+          <button id="lb-back" class="btn btn-orange btn-small">◀ Quay lại</button>
+          <div class="lb-admin">
+            <button id="lb-admin" class="lock-btn" title="Quản trị" aria-label="Quản trị">🔒</button>
+            <div id="lb-admin-box" class="admin-box hidden">
+              <input id="lb-admin-pass" type="password" placeholder="Nhập lại mật khẩu" autocomplete="off">
+              <button id="lb-admin-ok" class="btn btn-blue btn-small">OK</button>
+              <button id="lb-clear" class="btn btn-red btn-small hidden">🗑 Xóa bảng xếp hạng</button>
+            </div>
+            <span id="lb-admin-msg" class="admin-msg"></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== TẠM DỪNG ===== -->
+    <section id="screen-pause" class="screen dim hidden">
+      <div class="panel panel-small pop">
+        <h2 class="panel-title">⏸ Tạm dừng</h2>
+        <button id="btn-resume" class="btn btn-green btn-big">▶ Tiếp tục</button>
+        <button id="btn-restart" class="btn btn-orange btn-big">↻ Chơi lại</button>
+        <button id="btn-quit" class="btn btn-gray btn-small">Thoát ra màn hình chính</button>
+      </div>
+    </section>
+
+    <!-- ===== QUA MÀN + CỬA HÀNG ===== -->
+    <section id="screen-shop" class="screen dim hidden">
+      <div class="panel panel-shop pop">
+        <h2 class="panel-title" id="shop-title">🎉 Qua màn!</h2>
+        <div class="shop-info">
+          <span>💰 Tiền: <b id="shop-money"></b></span>
+          <span>🎯 Mục tiêu màn sau: <b id="shop-target"></b></span>
+          <span>🧨 Thuốc nổ: <b id="shop-dyn"></b></span>
+        </div>
+        <div id="shop-items" class="shop-items"></div>
+        <div id="shop-msg" class="shop-msg"></div>
+        <button id="btn-next-level" class="btn btn-green btn-big">Màn tiếp theo ▶</button>
+      </div>
+    </section>
+
+    <!-- ===== KẾT THÚC ===== -->
+    <section id="screen-gameover" class="screen dim hidden">
+      <div class="panel panel-go pop">
+        <h2 class="panel-title red" id="go-title">Kết thúc!</h2>
+        <p id="go-reason" class="go-reason"></p>
+        <div class="go-stats">
+          <div><span>Người chơi</span><b id="go-name"></b></div>
+          <div><span>Tổng tiền</span><b id="go-score"></b></div>
+          <div><span>Level đạt được</span><b id="go-level"></b></div>
+          <div><span>Câu đúng / sai</span><b id="go-quiz"></b></div>
+        </div>
+        <p id="go-meme" class="go-meme"></p>
+        <p id="go-rank" class="go-rank"></p>
+        <div class="go-buttons">
+          <button id="go-again" class="btn btn-green btn-small">↻ Chơi lại</button>
+          <button id="go-lb" class="btn btn-orange btn-small">🏆 Bảng xếp hạng</button>
+          <button id="go-menu" class="btn btn-gray btn-small">Màn hình chính</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== HỘP THOẠI CÂU HỎI ===== -->
+    <section id="quiz" class="screen dim quiz-overlay hidden">
+      <div id="quiz-box" class="quiz-box">
+        <div class="quiz-head">
+          <span class="quiz-tag">❓ Trả lời để lấy vật!</span>
+          <div id="quiz-timer" class="quiz-timer">
+            <span class="clock">⏱</span><span id="quiz-time">30</span>s
+            <div class="quiz-bar"><i id="quiz-bar"></i></div>
+          </div>
+        </div>
+        <div id="quiz-ask" class="quiz-ask">
+          <div id="quiz-question" class="quiz-q"></div>
+          <div id="quiz-options" class="quiz-options"></div>
+        </div>
+        <div id="quiz-result" class="quiz-result hidden">
+          <div id="quiz-result-title" class="result-title"></div>
+          <div id="meme-wrap" class="meme-wrap hidden">
+            <img id="meme-img" class="meme-img" alt="Meme thưởng">
+          </div>
+          <div id="quiz-result-sub" class="result-sub"></div>
+          <div id="quiz-hint" class="quiz-hint">Chạm hoặc bấm Space để tiếp tục</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Canvas hiệu ứng (pháo giấy, sao, tiền xu, chữ bay) nằm trên cùng, không nhận chuột -->
+    <canvas id="fx" width="1280" height="720"></canvas>
+  </div>
+
+  <!-- Gợi ý xoay ngang cho điện thoại -->
+  <div id="rotate-hint" class="hidden">
+    <div class="phone">📱↻</div>
+    <p>Hãy xoay ngang điện thoại để chơi thoải mái hơn nhé!</p>
+    <button id="rotate-skip" class="btn btn-orange btn-small">Vẫn tiếp tục</button>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
